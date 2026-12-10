@@ -2,7 +2,7 @@
 // Cukup untuk kebutuhan satu itinerary bersama dua orang:
 // satu baris di tabel `trips` berisi seluruh dokumen itinerary (JSON).
 
-export const DEFAULT_TRIP_ID = import.meta.env.VITE_TRIP_ID
+export const DEFAULT_TRIP_ID = "china-2027"
 
 export class SyncError extends Error {
   constructor(message, code = 'unknown', extra = {}) {
