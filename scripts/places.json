@@ -1,0 +1,542 @@
+[
+  {
+    "id": "d1-1",
+    "day": "d1",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Tiba di Bandara Shenzhen Bao’an (SZX)",
+    "zh": "深圳宝安国际机场",
+    "query": "Shenzhen Bao’an International Airport"
+  },
+  {
+    "id": "d1-3",
+    "day": "d1",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Excellence INTOWN Shopping Centre",
+    "zh": "卓越·INTOWN",
+    "query": "Excellence INTOWN Shopping Centre Shenzhen"
+  },
+  {
+    "id": "d1-4",
+    "day": "d1",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "The MixC 万象城 (Luohu)",
+    "zh": "万象城",
+    "query": "The MixC Luohu Shenzhen"
+  },
+  {
+    "id": "d1-5",
+    "day": "d1",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "9037 Shennan Blvd 深南大道",
+    "zh": "深南大道 9037 号",
+    "query": "9037 Shennan Blvd, Shenzhen"
+  },
+  {
+    "id": "d1-6",
+    "day": "d1",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "MixC World 万象天地 (Nanshan)",
+    "zh": "万象天地",
+    "query": "MixC World Nanshan Shenzhen"
+  },
+  {
+    "id": "d1-7",
+    "day": "d1",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Happy Harbour 欢乐港湾 (Bao’an)",
+    "zh": "欢乐港湾",
+    "query": "Happy Harbour Bao’an Shenzhen"
+  },
+  {
+    "id": "d1-8",
+    "day": "d1",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Sea World 海上世界 (Shekou)",
+    "zh": "海上世界",
+    "query": "Sea World Shekou Shenzhen"
+  },
+  {
+    "id": "d1-9",
+    "day": "d1",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Makan malam di Fanlou 樊楼",
+    "zh": "樊楼",
+    "query": "Fanlou Restaurant Shenzhen"
+  },
+  {
+    "id": "d2-1",
+    "day": "d2",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Dongmen Pedestrian Street",
+    "zh": "东门老街",
+    "query": "Dongmen Pedestrian Street Shenzhen"
+  },
+  {
+    "id": "d2-2",
+    "day": "d2",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Upper Hills 深业上城",
+    "zh": "深业上城",
+    "query": "Upper Hills Shenzhen"
+  },
+  {
+    "id": "d2-3",
+    "day": "d2",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Shuiwei 1368 Cultural Block",
+    "zh": "水围1368文化街区",
+    "query": "Shuiwei 1368 Cultural Block Shenzhen"
+  },
+  {
+    "id": "d2-4",
+    "day": "d2",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "COCO Park (Futian)",
+    "zh": "星河COCO Park",
+    "query": "COCO Park Futian Shenzhen"
+  },
+  {
+    "id": "d3-1",
+    "day": "d3",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Check-out, mobil ke Shenzhen North",
+    "zh": "深圳北站",
+    "query": "Shenzhen North Railway Station"
+  },
+  {
+    "id": "d3-2",
+    "day": "d3",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Kereta G: Shenzhen North → Guangzhou South",
+    "zh": "深圳北 → 广州南",
+    "query": "Shenzhen North Railway Station"
+  },
+  {
+    "id": "d3-3",
+    "day": "d3",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Tiba Guangzhou South, ke hotel",
+    "zh": "广州南站",
+    "query": "Guangzhou South Railway Station"
+  },
+  {
+    "id": "d3-4",
+    "day": "d3",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Taotaoju 陶陶居 — dim sum",
+    "zh": "陶陶居",
+    "query": "Taotaoju Guangzhou"
+  },
+  {
+    "id": "d3-5",
+    "day": "d3",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Guangzhou Zoo",
+    "zh": "广州动物园",
+    "query": "Guangzhou Zoo"
+  },
+  {
+    "id": "d3-6",
+    "day": "d3",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Canton Tower",
+    "zh": "广州塔",
+    "query": "Canton Tower Guangzhou"
+  },
+  {
+    "id": "d3-7",
+    "day": "d3",
+    "city": "shenzhen",
+    "cityEn": "Shenzhen",
+    "cityZh": "深圳",
+    "title": "Makan malam: Tiger Prawn Vietnamese",
+    "zh": "越南菜",
+    "query": "Tiger Prawn Vietnamese Restaurant Guangzhou"
+  },
+  {
+    "id": "d4-1",
+    "day": "d4",
+    "city": "guangzhou",
+    "cityEn": "Guangzhou",
+    "cityZh": "广州",
+    "title": "Diandude 点都德 — dim sum",
+    "zh": "点都德",
+    "query": "Diandude Guangzhou"
+  },
+  {
+    "id": "d4-2",
+    "day": "d4",
+    "city": "guangzhou",
+    "cityEn": "Guangzhou",
+    "cityZh": "广州",
+    "title": "Sacred Heart Cathedral",
+    "zh": "石室圣心大教堂",
+    "query": "Sacred Heart Cathedral Guangzhou"
+  },
+  {
+    "id": "d4-3",
+    "day": "d4",
+    "city": "guangzhou",
+    "cityEn": "Guangzhou",
+    "cityZh": "广州",
+    "title": "Shamian Island 沙面岛",
+    "zh": "沙面岛",
+    "query": "Shamian Island Guangzhou"
+  },
+  {
+    "id": "d4-4",
+    "day": "d4",
+    "city": "guangzhou",
+    "cityEn": "Guangzhou",
+    "cityZh": "广州",
+    "title": "Yongqingfang 永庆坊",
+    "zh": "永庆坊",
+    "query": "Yongqingfang Guangzhou"
+  },
+  {
+    "id": "d4-5",
+    "day": "d4",
+    "city": "guangzhou",
+    "cityEn": "Guangzhou",
+    "cityZh": "广州",
+    "title": "Beijing Road Pedestrian Street",
+    "zh": "北京路步行街",
+    "query": "Beijing Road Pedestrian Street Guangzhou"
+  },
+  {
+    "id": "d5-1",
+    "day": "d5",
+    "city": "foshan",
+    "cityEn": "Foshan",
+    "cityZh": "佛山",
+    "title": "Berangkat ke Foshan",
+    "zh": "广州 → 佛山",
+    "query": "Zumiao Station Foshan"
+  },
+  {
+    "id": "d5-2",
+    "day": "d5",
+    "city": "foshan",
+    "cityEn": "Foshan",
+    "cityZh": "佛山",
+    "title": "The Ancestral Temple 祖庙",
+    "zh": "祖庙",
+    "query": "Foshan Ancestral Temple"
+  },
+  {
+    "id": "d5-3",
+    "day": "d5",
+    "city": "foshan",
+    "cityEn": "Foshan",
+    "cityZh": "佛山",
+    "title": "Foshan Lingnan World",
+    "zh": "岭南天地",
+    "query": "Lingnan Tiandi Foshan"
+  },
+  {
+    "id": "d5-4",
+    "day": "d5",
+    "city": "foshan",
+    "cityEn": "Foshan",
+    "cityZh": "佛山",
+    "title": "Liangyuan Garden 梁园",
+    "zh": "梁园",
+    "query": "Liangyuan Garden Foshan"
+  },
+  {
+    "id": "d5-5",
+    "day": "d5",
+    "city": "foshan",
+    "cityEn": "Foshan",
+    "cityZh": "佛山",
+    "title": "Chuhong Community",
+    "zh": "垂虹社区",
+    "query": "Chuhong Community Foshan"
+  },
+  {
+    "id": "d5-6",
+    "day": "d5",
+    "city": "foshan",
+    "cityEn": "Foshan",
+    "cityZh": "佛山",
+    "title": "Nanfeng Guzao",
+    "zh": "南风古灶",
+    "query": "Nanfeng Guzao Foshan"
+  },
+  {
+    "id": "d5-7",
+    "day": "d5",
+    "city": "foshan",
+    "cityEn": "Foshan",
+    "cityZh": "佛山",
+    "title": "Foshan Pioneer Industrial Park",
+    "zh": "佛山创意产业园",
+    "query": "Foshan Creative Industry Park"
+  },
+  {
+    "id": "d5-8",
+    "day": "d5",
+    "city": "foshan",
+    "cityEn": "Foshan",
+    "cityZh": "佛山",
+    "title": "Renwei Old Street",
+    "zh": "任围老街",
+    "query": "Renwei Old Street Foshan"
+  },
+  {
+    "id": "d6-1",
+    "day": "d6",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Check-out, mobil ke Foshan West",
+    "zh": "佛山西站",
+    "query": "Foshan West Railway Station"
+  },
+  {
+    "id": "d6-2",
+    "day": "d6",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Kereta: Foshan West → Zhuhai",
+    "zh": "佛山西 → 珠海",
+    "query": "Foshan West Railway Station"
+  },
+  {
+    "id": "d6-3",
+    "day": "d6",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Zhuhai Station → Hengqin / Chimelong",
+    "zh": "珠海站 → 横琴",
+    "query": "Zhuhai Station"
+  },
+  {
+    "id": "d6-4",
+    "day": "d6",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Chimelong Ocean Kingdom",
+    "zh": "长隆海洋王国",
+    "query": "Chimelong Ocean Kingdom Zhuhai"
+  },
+  {
+    "id": "d6-5",
+    "day": "d6",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Pertunjukan kembang api & ke hotel",
+    "zh": "烟花表演",
+    "query": "Chimelong Ocean Kingdom Zhuhai"
+  },
+  {
+    "id": "d7-1",
+    "day": "d7",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Jalan santai Couple’s Road 情侣路",
+    "zh": "情侣路",
+    "query": "Lovers Road Zhuhai"
+  },
+  {
+    "id": "d7-2",
+    "day": "d7",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Gongbei & Underground Mall",
+    "zh": "拱北口岸 / 地下商场",
+    "query": "Gongbei Port Zhuhai"
+  },
+  {
+    "id": "d7-3",
+    "day": "d7",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Makan malam seafood Zhuhai",
+    "zh": "海鲜晚餐",
+    "query": "Zhuhai seafood restaurant"
+  },
+  {
+    "id": "d8-1",
+    "day": "d8",
+    "city": "zhongshan",
+    "cityEn": "Zhongshan",
+    "cityZh": "中山",
+    "title": "Berangkat ke Zhongshan",
+    "zh": "珠海 → 中山",
+    "query": "Zhongshan Station"
+  },
+  {
+    "id": "d8-2",
+    "day": "d8",
+    "city": "zhongshan",
+    "cityEn": "Zhongshan",
+    "cityZh": "中山",
+    "title": "Xishan Temple 西山寺",
+    "zh": "西山寺",
+    "query": "Xishan Temple Zhongshan"
+  },
+  {
+    "id": "d8-3",
+    "day": "d8",
+    "city": "zhongshan",
+    "cityEn": "Zhongshan",
+    "cityZh": "中山",
+    "title": "Sunwen West Road",
+    "zh": "孙文西路步行街",
+    "query": "Sunwen West Road Zhongshan"
+  },
+  {
+    "id": "d8-4",
+    "day": "d8",
+    "city": "zhongshan",
+    "cityEn": "Zhongshan",
+    "cityZh": "中山",
+    "title": "Zhongshan Park + makan siang",
+    "zh": "中山公园",
+    "query": "Zhongshan Park Zhongshan"
+  },
+  {
+    "id": "d8-5",
+    "day": "d8",
+    "city": "zhongshan",
+    "cityEn": "Zhongshan",
+    "cityZh": "中山",
+    "title": "Xiangshan Commercial Culture Museum",
+    "zh": "香山商业文化博物馆",
+    "query": "Xiangshan Commercial Culture Museum"
+  },
+  {
+    "id": "d8-6",
+    "day": "d8",
+    "city": "zhongshan",
+    "cityEn": "Zhongshan",
+    "cityZh": "中山",
+    "title": "Qijiang Bridge",
+    "zh": "岐江桥",
+    "query": "Qijiang Bridge Zhongshan"
+  },
+  {
+    "id": "d8-7",
+    "day": "d8",
+    "city": "zhongshan",
+    "cityEn": "Zhongshan",
+    "cityZh": "中山",
+    "title": "Meixinxuan Tea 美心轩",
+    "zh": "美心轩",
+    "query": "Meixinxuan Tea Zhongshan"
+  },
+  {
+    "id": "d9-1",
+    "day": "d9",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Beishan Village",
+    "zh": "北山村",
+    "query": "Beishan Village Zhuhai"
+  },
+  {
+    "id": "d9-2",
+    "day": "d9",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Zhuhai Museum",
+    "zh": "珠海博物馆",
+    "query": "Zhuhai Museum"
+  },
+  {
+    "id": "d9-3",
+    "day": "d9",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Zhuhai Grand Theatre 日月贝 + makan siang",
+    "zh": "日月贝",
+    "query": "Zhuhai Grand Theatre"
+  },
+  {
+    "id": "d9-4",
+    "day": "d9",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Yeli Island",
+    "zh": "野狸岛",
+    "query": "Yeli Island Zhuhai"
+  },
+  {
+    "id": "d9-5",
+    "day": "d9",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Xianglu Bay",
+    "zh": "香炉湾",
+    "query": "Xianglu Bay Zhuhai"
+  },
+  {
+    "id": "d9-6",
+    "day": "d9",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Fisher Girl Statue",
+    "zh": "珠海渔女",
+    "query": "Zhuhai Fisher Girl Statue"
+  },
+  {
+    "id": "d9-7",
+    "day": "d9",
+    "city": "zhuhai",
+    "cityEn": "Zhuhai",
+    "cityZh": "珠海",
+    "title": "Love Post Office — sunset",
+    "zh": "爱情邮局",
+    "query": "Love Post Office Zhuhai"
+  }
+]

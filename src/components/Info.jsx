@@ -90,7 +90,8 @@ export default function Info({ details, setDetails, onExport, onPrint, onReset }
         <ul className="info-list">
           <li>Ubah jam, nama tempat, kategori, biaya, catatan, dan titik peta lewat ikon pensil di setiap aktivitas.</li>
           <li>Tambah atau hapus aktivitas kapan saja; judul hari dan kota juga bisa diubah.</li>
-          <li>Semua perubahan tersimpan di browser ini — ekspor .ics kalau mau pindah perangkat.</li>
+          <li>Perubahan langsung tersimpan di perangkat ini. Kalau sinkronisasi aktif, perubahan juga dikirim ke cloud.</li>
+          <li>Tanpa akun, itinerary tetap jalan offline — ekspor .ics kalau mau pindah perangkat.</li>
         </ul>
         <div className="actions-row">
           <button type="button" className="btn ghost danger" onClick={onReset}>

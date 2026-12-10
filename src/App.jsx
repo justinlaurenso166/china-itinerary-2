@@ -1,7 +1,20 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { trip, days, budgetPlan } from './data/trip'
 import { useStored, formatDateId, dayDiff, rupiah } from './lib/utils'
 import { downloadIcs } from './lib/ics'
+import {
+  DEFAULT_TRIP_ID,
+  fetchTrip,
+  friendlyError,
+  overwriteTrip,
+  refreshSession,
+  saveTrip,
+  sessionExpiring,
+  signIn,
+  signOut,
+  signUp,
+} from './lib/sync'
+import { SYNC, SYNC_ENABLED } from './config'
 import Icon from './components/Icon'
 import Itinerary from './components/Itinerary'
 import Routes from './components/Routes'
@@ -9,6 +22,7 @@ import MapView from './components/MapView'
 import Budget from './components/Budget'
 import Checklist from './components/Checklist'
 import Info from './components/Info'
+import Sync from './components/Sync'
 
 const TABS = [
   { id: 'itinerary', label: 'Itinerary', icon: 'calendar' },
@@ -29,6 +43,9 @@ function timeValue(t) {
   const m = /^(\d{1,2})[.:](\d{2})$/.exec((t || '').trim())
   return m ? Number(m[1]) * 60 + Number(m[2]) : 24 * 60 + 1
 }
+
+const clock = (ts) =>
+  new Date(ts || Date.now()).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
 
 export default function App() {
   const hashTab = window.location.hash.replace('#', '')
@@ -52,6 +69,21 @@ export default function App() {
   const [details, setDetails] = useStored('details', { travelers: 2 })
   const [filters, setFilters] = useState({ q: '', cat: 'all', city: 'all' })
   const [toast, setToast] = useState('')
+
+  // ---------- sinkronisasi Supabase ----------
+  const [session, setSession] = useStored('syncSession', null)
+  const [syncMeta, setSyncMeta] = useStored('syncMeta', { version: 0, at: 0, by: '', dirty: false })
+  const [syncStatus, setSyncStatus] = useState(SYNC_ENABLED ? (session ? 'idle' : 'off') : 'off')
+  const [syncMsg, setSyncMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const applying = useRef(false)
+  const lastPushed = useRef('')
+  const metaRef = useRef(syncMeta)
+  metaRef.current = syncMeta
+  const sessRef = useRef(session)
+  sessRef.current = session
+  const cfgRef = useRef(SYNC)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -91,6 +123,16 @@ export default function App() {
       return { ...d, ...(dayEdits[d.id] || {}), items }
     })
   }, [edits, hidden, custom, dayEdits])
+
+  const payload = useMemo(
+    () => ({ edits, hidden, custom, dayEdits, notes, done, checked, extra, plan, rate, actual, details }),
+    [edits, hidden, custom, dayEdits, notes, done, checked, extra, plan, rate, actual, details]
+  )
+  const payloadKey = JSON.stringify(payload)
+  const payloadRef = useRef(payload)
+  payloadRef.current = payload
+  const payloadKeyRef = useRef(payloadKey)
+  payloadKeyRef.current = payloadKey
 
   const today = todayIso()
   const toStart = dayDiff(today, trip.startDate)
@@ -160,6 +202,289 @@ export default function App() {
     downloadIcs(allDays)
     setToast('File .ics diunduh — impor ke Google Calendar atau Apple Calendar.')
   }
+
+  // ---------- fungsi sinkronisasi ----------
+
+  function applyRemote(data) {
+    if (!data) return
+    applying.current = true
+    if (data.edits) setEdits(data.edits)
+    if (data.hidden) setHidden(data.hidden)
+    if (data.custom) setCustom(data.custom)
+    if (data.dayEdits) setDayEdits(data.dayEdits)
+    if (data.notes) setNotes(data.notes)
+    if (data.done) setDone(data.done)
+    if (data.checked) setChecked(data.checked)
+    if (data.extra) setExtra(data.extra)
+    if (data.plan) setPlan(data.plan)
+    if (typeof data.rate === 'number') setRate(data.rate)
+    if (data.actual) setActual(data.actual)
+    if (data.details) setDetails(data.details)
+    setTimeout(() => {
+      applying.current = false
+    }, 500)
+  }
+
+  async function withSession() {
+    let s = sessRef.current
+    const cfg = cfgRef.current
+    if (!s) throw new Error('Belum masuk')
+    if (sessionExpiring(s)) {
+      s = await refreshSession({ url: cfg.url, key: cfg.key, session: s })
+      setSession(s)
+      sessRef.current = s
+    }
+    return s
+  }
+
+  async function doPush({ force = false } = {}) {
+    const cfg = cfgRef.current
+    if (!sessRef.current || !cfg.url) return
+    setBusy(true)
+    setSyncStatus('syncing')
+    setSyncMsg('Mengunggah perubahan…')
+    try {
+      const s = await withSession()
+      const id = cfg.tripId || DEFAULT_TRIP_ID
+      let row
+      if (force) {
+        const remote = await fetchTrip({ url: cfg.url, key: cfg.key, session: s, id })
+        row = await overwriteTrip({
+          url: cfg.url,
+          key: cfg.key,
+          session: s,
+          id,
+          data: payloadRef.current,
+          version: remote?.version ?? 0,
+          email: s.email,
+        })
+      } else {
+        row = await saveTrip({
+          url: cfg.url,
+          key: cfg.key,
+          session: s,
+          id,
+          data: payloadRef.current,
+          version: metaRef.current.version,
+          email: s.email,
+        })
+      }
+      lastPushed.current = payloadKeyRef.current
+      setSyncMeta({
+        version: row.version,
+        at: Date.now(),
+        by: row.updated_by || s.email,
+        dirty: false,
+      })
+      setSyncStatus('ok')
+      setSyncMsg(`Tersimpan ke cloud · ${clock()}`)
+    } catch (e) {
+      if (e.code === 'conflict') {
+        setSyncStatus('conflict')
+        setSyncMsg(friendlyError(e))
+      } else {
+        setSyncStatus('error')
+        setSyncMsg(friendlyError(e))
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function doPull({ quiet = false } = {}) {
+    const cfg = cfgRef.current
+    if (!sessRef.current || !cfg.url) return
+    if (!quiet) setBusy(true)
+    try {
+      const s = await withSession()
+      const id = cfg.tripId || DEFAULT_TRIP_ID
+      const remote = await fetchTrip({ url: cfg.url, key: cfg.key, session: s, id })
+      if (!remote) {
+        // dokumen cloud belum ada → unggah dokumen lokal
+        setBusy(false)
+        await doPush()
+        return
+      }
+      if (remote.version === metaRef.current.version) {
+        setSyncStatus(metaRef.current.dirty ? 'dirty' : 'ok')
+        return
+      }
+      if (metaRef.current.dirty) {
+        setSyncStatus('conflict')
+        setSyncMsg('Ada perubahan lokal dan perubahan dari perangkat lain.')
+        return
+      }
+      applyRemote(remote.data)
+      setSyncMeta({
+        version: remote.version,
+        at: remote.updated_at ? Date.parse(remote.updated_at) : Date.now(),
+        by: remote.updated_by || '',
+        dirty: false,
+      })
+      setSyncStatus('ok')
+      setSyncMsg(`Dimuat dari cloud · ${clock()}`)
+    } catch (e) {
+      setSyncStatus('error')
+      setSyncMsg(friendlyError(e))
+    } finally {
+      if (!quiet) setBusy(false)
+    }
+  }
+
+  function isLocalPristine() {
+    return (
+      Object.keys(edits).length === 0 &&
+      hidden.length === 0 &&
+      Object.keys(custom).length === 0 &&
+      Object.keys(dayEdits).length === 0 &&
+      Object.keys(notes).length === 0
+    )
+  }
+
+  async function afterAuth(s) {
+    const cfg = cfgRef.current
+    try {
+      const remote = await fetchTrip({
+        url: cfg.url,
+        key: cfg.key,
+        session: s,
+        id: cfg.tripId || DEFAULT_TRIP_ID,
+      })
+      if (!remote) {
+        setSyncMeta({ version: 0, at: 0, by: '', dirty: true })
+        setBusy(false)
+        await doPush()
+        return
+      }
+      if (remote.version === metaRef.current.version) {
+        setSyncStatus('ok')
+        setSyncMsg(`Terhubung · versi ${remote.version}`)
+        return
+      }
+      if (isLocalPristine()) {
+        applyRemote(remote.data)
+        setSyncMeta({
+          version: remote.version,
+          at: remote.updated_at ? Date.parse(remote.updated_at) : Date.now(),
+          by: remote.updated_by || '',
+          dirty: false,
+        })
+        setSyncStatus('ok')
+        setSyncMsg('Itinerary dari cloud dimuat.')
+        return
+      }
+      setSyncStatus('conflict')
+      setSyncMsg('Cloud sudah berisi itinerary. Pilih versi mana yang dipakai.')
+    } catch (e) {
+      setSyncStatus('error')
+      setSyncMsg(friendlyError(e))
+    }
+  }
+
+  async function handleSignIn({ email, password }) {
+    setBusy(true)
+    setSyncMsg('')
+    try {
+      const s = await signIn({ url: SYNC.url, key: SYNC.key, email, password })
+      setSession(s)
+      sessRef.current = s
+      setBusy(false)
+      await afterAuth(s)
+    } catch (e) {
+      setSyncStatus('error')
+      setSyncMsg(friendlyError(e))
+      setBusy(false)
+    }
+  }
+
+  async function handleSignUp({ email, password }) {
+    setBusy(true)
+    setSyncMsg('')
+    try {
+      const s = await signUp({ url: SYNC.url, key: SYNC.key, email, password })
+      setSession(s)
+      sessRef.current = s
+      setBusy(false)
+      await afterAuth(s)
+    } catch (e) {
+      setSyncStatus('error')
+      setSyncMsg(friendlyError(e))
+      setBusy(false)
+    }
+  }
+
+  async function handleSignOut() {
+    const cfg = cfgRef.current
+    await signOut({ url: cfg.url, key: cfg.key, session: sessRef.current })
+    setSession(null)
+    sessRef.current = null
+    setSyncStatus('off')
+    setSyncMsg('')
+    setSyncMeta({ ...metaRef.current, dirty: false })
+  }
+
+  async function useCloudVersion() {
+    const cfg = cfgRef.current
+    setBusy(true)
+    try {
+      const s = await withSession()
+      const remote = await fetchTrip({
+        url: cfg.url,
+        key: cfg.key,
+        session: s,
+        id: cfg.tripId || DEFAULT_TRIP_ID,
+      })
+      if (remote) {
+        applyRemote(remote.data)
+        setSyncMeta({
+          version: remote.version,
+          at: remote.updated_at ? Date.parse(remote.updated_at) : Date.now(),
+          by: remote.updated_by || '',
+          dirty: false,
+        })
+        setSyncStatus('ok')
+        setSyncMsg('Versi cloud dipakai.')
+      }
+    } catch (e) {
+      setSyncStatus('error')
+      setSyncMsg(friendlyError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function forcePush() {
+    await doPush({ force: true })
+  }
+
+  // unggah otomatis setelah berhenti mengedit
+  useEffect(() => {
+    if (!session || !SYNC_ENABLED) return
+    if (applying.current) return
+    if (syncStatus === 'conflict') return
+    if (payloadKeyRef.current === lastPushed.current) return
+    setSyncStatus((prev) => (prev === 'syncing' ? prev : 'dirty'))
+    const t = setTimeout(() => {
+      if (!applying.current) doPush()
+    }, 2200)
+    return () => clearTimeout(t)
+  }, [payloadKey, session, syncStatus])
+
+  // tarik perubahan berkala + saat tab kembali aktif
+  useEffect(() => {
+    if (!session || !SYNC_ENABLED) return
+    const tick = () => {
+      if (document.visibilityState === 'visible') doPull({ quiet: true })
+    }
+    const iv = setInterval(tick, 15000)
+    window.addEventListener('focus', tick)
+    return () => {
+      clearInterval(iv)
+      window.removeEventListener('focus', tick)
+    }
+  }, [session])
+
+  const syncTone = syncStatus === 'ok' ? 'ok' : syncStatus === 'error' || syncStatus === 'conflict' ? 'bad' : 'muted'
 
   return (
     <div className="app">
@@ -243,6 +568,10 @@ export default function App() {
             <strong>¥{rupiah(totalCny)}</strong>
             <em>≈ Rp {rupiah(totalCny * rate)}</em>
           </div>
+          <button type="button" className="btn ghost sm full" onClick={() => setTab('info')}>
+            <Icon name="cloud" size={14} />
+            {session ? (syncStatus === 'ok' ? 'Tersinkron' : 'Cek sinkronisasi') : 'Sinkronisasi'}
+          </button>
           <button type="button" className="btn ghost sm full" onClick={exportIcs}>
             <Icon name="download" size={14} /> Ekspor .ics
           </button>
@@ -265,6 +594,14 @@ export default function App() {
             <span>{TABS.find((t) => t.id === tab)?.label}</span>
           </div>
           <div className="topbar-actions">
+            <button
+              type="button"
+              className={`btn-icon ${session ? `has-dot ${syncTone}` : ''}`}
+              onClick={() => setTab('info')}
+              title={session ? `Sinkronisasi: ${syncStatus}` : 'Atur sinkronisasi'}
+            >
+              <Icon name="cloud" size={16} />
+            </button>
             <button type="button" className="btn-icon" onClick={exportIcs} title="Ekspor .ics">
               <Icon name="download" size={16} />
             </button>
@@ -358,18 +695,39 @@ export default function App() {
             />
           )}
           {tab === 'info' && (
-            <Info
-              details={details}
-              setDetails={setDetails}
-              onExport={exportIcs}
-              onPrint={() => window.print()}
-              onReset={resetItinerary}
-            />
+            <>
+              <Sync
+                cfg={SYNC}
+                enabled={SYNC_ENABLED}
+                session={session}
+                meta={syncMeta}
+                status={syncStatus}
+                message={syncMsg}
+                busy={busy}
+                onSignIn={handleSignIn}
+                onSignUp={handleSignUp}
+                onSignOut={handleSignOut}
+                onSyncNow={() => (syncMeta.dirty ? doPush() : doPull())}
+                onUseCloud={useCloudVersion}
+                onOverwrite={forcePush}
+              />
+              <Info
+                details={details}
+                setDetails={setDetails}
+                onExport={exportIcs}
+                onPrint={() => window.print()}
+                onReset={resetItinerary}
+              />
+            </>
           )}
 
           <footer className="foot">
             <span>Dibuat untuk perjalanan 26 Mar – 3 Apr 2027.</span>
-            <span>Semua perubahan tersimpan otomatis di browser ini.</span>
+            <span>
+              {session
+                ? 'Tersambung ke Supabase — perubahan dibagikan ke perangkat lain.'
+                : 'Semua perubahan tersimpan otomatis di browser ini.'}
+            </span>
           </footer>
         </div>
       </main>
@@ -390,6 +748,13 @@ export default function App() {
           </button>
         ))}
       </nav>
+
+      {syncStatus === 'conflict' && tab !== 'info' && (
+        <button type="button" className="sync-banner" onClick={() => setTab('info')}>
+          <Icon name="cloud" size={15} />
+          Ada versi baru dari perangkat lain — ketuk untuk memilih
+        </button>
+      )}
 
       {toast && <div className="toast">{toast}</div>}
     </div>

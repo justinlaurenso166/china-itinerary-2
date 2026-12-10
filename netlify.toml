@@ -1,0 +1,12 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# SPA / hash routing: satu file HTML untuk semua path
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
