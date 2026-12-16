@@ -11,12 +11,10 @@ Dibuat dengan **React 18 + Vite**. Semua data perjalanan ada di satu file
 - **Timeline per hari** — jam, durasi, kategori, transport, biaya, dan tips tiap spot.
 - **Tandai selesai** per aktivitas + progress harian dan total perjalanan.
 - **Catatan harian** — tersimpan otomatis di browser.
-- **Itinerary bisa diedit penuh** — ubah jam/judul/kategori/biaya/catatan/koordinat, hapus
-  aktivitas, tambah aktivitas baru, dan ubah judul + kota tiap hari. Semua perubahan
+- **Itinerary bisa diedit penuh** — ubah jam/judul/kategori/biaya/catatan/koordinat/foto, hapus
+  aktivitas, tambah aktivitas baru, tambah hari, dan ubah tanggal/judul/kota tiap hari. Semua perubahan
   tersimpan otomatis (localStorage) dan bisa dikembalikan lewat Info → *Atur ulang*.
-- **Sinkronisasi dua orang (opsional, Supabase)** — itinerary yang sama bisa dibuka di
-  dua perangkat/akun, perubahan otomatis terkirim ke cloud dan ditarik lagi. Tanpa akun,
-  aplikasi tetap jalan penuh secara offline.
+- **Sinkronisasi dua perangkat (Supabase + PIN bersama)** — dua perangkat memakai database itinerary yang sama tanpa login email/password. Tanpa Supabase, aplikasi tetap berjalan secara offline.
 - **Cari & filter** berdasarkan kata kunci, kota, dan kategori.
 - **Peta interaktif** (Leaflet + OpenStreetMap/Amap, gratis tanpa API key) dengan pin
   bernomor per hari, garis urutan kunjungan, daftar titik yang bisa diklik, dan
@@ -51,7 +49,7 @@ tanpa file pendamping). Tinggal upload satu file itu ke hosting apa pun:
 
 - **Netlify**: sudah ada `netlify.toml` (build `npm run build`, publish `dist`), jadi cukup
   hubungkan repo lalu deploy. Kalau kredensial Supabase ditaruh di environment variable,
-  set `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` di *Site settings → Environment
+  set `VITE_SUPABASE_URL` + `VITE_SUPABASE_PUBLISHABLE_KEY` di *Site settings → Environment
   variables* sebelum build. Cara cepat tanpa repo: drag & drop folder `dist/` ke
   app.netlify.com/drop.
 - **Vercel**: `vercel` di folder proyek
@@ -66,43 +64,24 @@ cache yang lebih baik, jalankan:
 npm run build:split
 ```
 
-## Sinkronisasi dua orang (Supabase, gratis)
+## Sinkronisasi dua perangkat dengan PIN bersama (Supabase)
 
-Fitur ini **opsional**. Kalau tidak dipakai, itinerary tetap tersimpan di browser
-masing-masing. Untuk dua orang yang mengedit itinerary yang sama, siapkan satu
-project Supabase (free tier cukup):
+1. Buat project Supabase.
+2. Buka **SQL Editor**, tempel isi `supabase/schema.sql`, lalu ganti `PIN_CONTOH_UBAH_INI` dengan PIN acak panjang milik kalian (disarankan 10–12 digit). Jalankan SQL tersebut. Database hanya menyimpan hash PIN.
+3. Ambil **Project URL** dan **Publishable key** dari Project Settings → API Keys.
+4. Atur environment variable build:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`
+   - `VITE_TRIP_ID=china-2027`
+5. Build dan deploy ulang. Di **Info → Sinkronisasi**, masukkan PIN yang sama pada kedua perangkat.
 
-1. Daftar di **supabase.com** → **New project** (tunggu ±2 menit sampai database siap).
-2. Buka **SQL Editor** → tempel isi file **`supabase/schema.sql`** → ganti dua alamat email
-   contoh dengan email kalian → **Run**. File ini membuat tabel `trips`, tabel
-   `trip_members`, dan policy RLS.
-3. **Authentication → Users → Add user**: buat dua akun (email + password) untuk kalian.
-   Matikan juga *Confirm email* di *Authentication → Providers → Email* kalau ingin bisa
-   daftar sendiri dari aplikasi.
-4. **Project Settings → API**: salin **Project URL** dan **anon public key**.
-5. Isi keduanya di salah satu tempat berikut:
-   - `src/config.js` — dua konstanta di bagian atas file, atau
-   - environment variable **`VITE_SUPABASE_URL`** dan **`VITE_SUPABASE_ANON_KEY`**
-     (Netlify: *Site settings → Environment variables*, lalu **Deploys → Trigger deploy**).
-6. Build ulang (`npm run build`) dan deploy. Panel **Info → Sinkronisasi** sekarang hanya
-   berisi email + password → **Masuk**. Pakai akun yang sama di kedua perangkat, atau dua
-   akun berbeda yang keduanya terdaftar di `trip_members`.
+Tidak ada akun email/password. Aplikasi membaca/menulis melalui dua fungsi PostgreSQL (`get_trip_by_pin` dan `save_trip_by_pin`). Akses langsung ke tabel `trips` dan `trip_access` dicabut untuk role `anon` dan `authenticated`.
 
-Cara kerjanya:
+**Keamanan:** gunakan PIN acak panjang yang hanya dibagikan kepada dua pengguna. PIN disimpan pada localStorage perangkat setelah diverifikasi agar tidak perlu dimasukkan setiap kali membuka aplikasi. Siapa pun yang memperoleh PIN dapat membaca dan mengubah itinerary. Untuk kebutuhan keamanan lebih tinggi, tambahkan rate limiting di sisi server atau gunakan autentikasi akun.
 
-- Seluruh isi itinerary disimpan sebagai **satu dokumen JSON** di tabel `trips`, dengan
-  kolom `version` sebagai penjaga urutan (optimistic locking).
-- Perubahan dikirim otomatis ±2 detik setelah berhenti mengetik; aplikasi juga menarik
-  perubahan tiap 15 detik dan saat tab kembali dibuka.
-- Kalau dua orang mengedit bagian berbeda dalam waktu berdekatan, aplikasi **tidak
-  menggabungkan otomatis**: muncul pemberitahuan konflik dengan dua pilihan —
-  *Pakai versi cloud* atau *Timpa dengan versi ini*. Satu orang bisa menimpa pekerjaan
-  orang lain, jadi biasakan menekan **Sinkron sekarang** sebelum mengedit panjang.
-- `anon key` boleh terlihat di browser: akses dibatasi RLS, hanya email yang terdaftar di
-  `trip_members` yang bisa membaca/menulis ID trip tersebut.
-- Sinkronisasi butuh alamat **https** (atau `localhost`). Kalau file `dist/index.html`
-  dibuka langsung lewat `file://`, semua fitur lain tetap jalan tapi login Supabase
-  diblokir browser.
+**Foto itinerary:** saat ini foto ditambahkan menggunakan URL gambar HTTPS yang dapat diakses publik. Foto tidak diunggah ke Storage oleh aplikasi ini.
+
+**Navigasi Amap:** koordinat bawaan berasal dari OpenStreetMap/Nominatim (WGS-84). Aplikasi mengonversinya ke GCJ-02 untuk tampilan Amap dan link marker. Tombol rute membuka Amap untuk menghitung rute/waktu aktual; angka km yang ditampilkan di itinerary adalah jarak garis lurus, bukan jarak jalan. Titik berlabel perkiraan tetap perlu diperiksa di Amap secara manual. Untuk audit koordinat otomatis, isi `AMAP_WEB_KEY` lalu jalankan `node scripts/validate_amap.mjs`; hasilnya disimpan sebagai laporan tanpa mengubah data.
 
 ## Struktur
 
@@ -114,19 +93,19 @@ supabase/schema.sql   # skema database: tabel + policy RLS (jalankan di SQL Edit
 src/
   main.jsx            # mount React
   App.jsx             # layout, tab, state global, localStorage + sinkronisasi
-  config.js           # SUPABASE_URL, SUPABASE_ANON_KEY, TRIP_ID
+  config.js           # SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, TRIP_ID
   styles.css          # seluruh styling (tema terang & gelap)
   data/trip.js        # SEMUA data perjalanan: hari, aktivitas, rute, checklist, budget
-  data/coords.js      # koordinat tiap titik (hasil geocoding, 52 titik)
+  data/coords.js      # koordinat titik yang tersedia (sebagian masih perkiraan)
   lib/utils.js        # hook useStored, format tanggal & mata uang
   lib/ics.js          # generator file kalender .ics
-  lib/sync.js         # klien Supabase (auth + REST), tanpa dependency
+  lib/sync.js         # klien Supabase RPC dengan verifikasi PIN
   components/
     Icon.jsx          # ikon SVG inline
     Itinerary.jsx     # timeline, filter, catatan, edit hari & aktivitas
     ItemEditor.jsx    # modal edit/tambah/hapus aktivitas
     MapView.jsx       # peta Leaflet: pin per hari, popup, daftar titik
-    Sync.jsx          # panel sinkronisasi: login email+password, status konflik
+    Sync.jsx          # panel sinkronisasi: PIN bersama, status konflik
     Routes.jsx        # daftar rute & transportasi
     Budget.jsx        # rencana vs realisasi
     Checklist.jsx     # checklist persiapan
@@ -155,6 +134,7 @@ Simpan, lalu `npm run dev` (hot reload) atau build ulang.
   Cek ulang tiket di 12306 / Trip.com sebelum berangkat.
 - Peta memakai tile gratis: **Amap** (paling lancar di China, label Mandarin) dan
   **OpenStreetMap**. Tidak butuh API key. Beberapa titik ditandai *titik perkiraan* —
-  koreksi lat/lng lewat modal edit kalau pin meleset.
+  koreksi lat/lng lewat modal edit kalau pin meleset. Validasi silang terhadap Amap dapat dijalankan dengan
+  `AMAP_WEB_KEY=... node scripts/validate_amap.mjs`; skrip membuat laporan dan tidak mengubah koordinat otomatis.
 - Tile peta butuh internet. Kalau lambat di China, buka Amap lewat tombol di tiap
   aktivitas.

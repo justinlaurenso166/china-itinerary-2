@@ -1,212 +1,85 @@
-// Klien Supabase minimal (REST + Auth) tanpa dependency tambahan.
-// Cukup untuk kebutuhan satu itinerary bersama dua orang:
-// satu baris di tabel `trips` berisi seluruh dokumen itinerary (JSON).
-
-export const DEFAULT_TRIP_ID = "china-2027"
+// PIN-based Supabase RPC. The PIN is verified in PostgreSQL; it is never
+// embedded in the public build or used to grant direct table access.
+export const DEFAULT_TRIP_ID = 'china-2027'
 
 export class SyncError extends Error {
-  constructor(message, code = 'unknown', extra = {}) {
+  constructor(message, code = 'unknown') {
     super(message)
     this.name = 'SyncError'
     this.code = code
-    Object.assign(this, extra)
   }
 }
 
-export function cleanUrl(url) {
-  return (url || '').trim().replace(/\/+$/, '')
-}
+function baseUrl(url) { return (url || '').trim().replace(/\/+$/, '') }
 
-export function isValidUrl(url) {
-  return /^https?:\/\/[^\s]+\.[^\s]+/.test(cleanUrl(url))
-}
-
-function headers(key, token) {
-  return {
-    apikey: key,
-    Authorization: `Bearer ${token || key}`,
-    'Content-Type': 'application/json',
-  }
-}
-
-async function parse(res) {
-  const text = await res.text()
-  if (!text) return null
+async function rpc({ url, key, name, body }) {
+  let response
   try {
-    return JSON.parse(text)
-  } catch {
-    return text
-  }
-}
-
-async function request(url, path, { method = 'GET', key, token, body, prefer } = {}) {
-  let res
-  try {
-    res = await fetch(url + path, {
-      method,
-      headers: { ...headers(key, token), ...(prefer ? { Prefer: prefer } : {}) },
-      body: body === undefined ? undefined : JSON.stringify(body),
+    response = await fetch(`${baseUrl(url)}/rest/v1/rpc/${name}`, {
+      method: 'POST',
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
     })
-  } catch (e) {
-    throw new SyncError('Tidak bisa menghubungi server. Periksa koneksi internet.', 'network')
+  } catch {
+    throw new SyncError('Tidak bisa menghubungi Supabase. Periksa koneksi internet.', 'network')
   }
-
-  const data = await parse(res)
-  if (!res.ok) {
-    const msg =
-      (data && (data.msg || data.message || data.error_description || data.error)) ||
-      `HTTP ${res.status}`
-    const code =
-      res.status === 401 || res.status === 403
-        ? 'auth'
-        : res.status === 409
-        ? 'conflict'
-        : res.status >= 500
-        ? 'server'
-        : 'request'
-    throw new SyncError(String(msg), code, { status: res.status, body: data })
+  const raw = await response.text()
+  let data
+  try { data = raw ? JSON.parse(raw) : null } catch { data = raw }
+  if (!response.ok) {
+    const message = data?.message || data?.details || data?.hint || `HTTP ${response.status}`
+    throw new SyncError(message, response.status === 401 || response.status === 403 ? 'auth' : 'request')
+  }
+  if (data?.ok === false) {
+    if (data.code === 'bad_pin') throw new SyncError('PIN salah. Periksa kembali PIN bersama.', 'auth')
+    if (data.code === 'conflict') throw new SyncError('Data sudah berubah di perangkat lain.', 'conflict')
+    throw new SyncError(data.message || 'Permintaan database ditolak.', 'request')
   }
   return data
 }
 
-const AUTH = '/auth/v1'
-
-export async function signIn({ url, key, email, password }) {
-  const data = await request(cleanUrl(url), `${AUTH}/token?grant_type=password`, {
-    method: 'POST',
-    key,
-    body: { email: email.trim(), password },
-  })
-  if (!data?.access_token) throw new SyncError('Login gagal: token tidak diterima.', 'auth')
-  return toSession(data, email)
+export async function signIn({ url, key, pin, id }) {
+  const data = await fetchTrip({ url, key, session: { pin }, id })
+  return { pin, verified: true, initial: data }
 }
-
-export async function signUp({ url, key, email, password }) {
-  const data = await request(cleanUrl(url), `${AUTH}/signup`, {
-    method: 'POST',
-    key,
-    body: { email: email.trim(), password },
-  })
-  if (data?.access_token) return toSession(data, email)
-  // Proyek dengan konfirmasi email aktif: belum ada sesi.
-  throw new SyncError(
-    'Akun dibuat, tapi perlu konfirmasi email dulu. Cek inbox, atau matikan "Confirm email" di Supabase → Authentication → Sign In / Providers.',
-    'confirm'
-  )
+export async function signUp() {
+  throw new SyncError('Pembuatan akun tidak diperlukan. Atur PIN melalui SQL Supabase.', 'request')
 }
+export async function signOut() { return true }
+export function sessionExpiring() { return false }
+export async function refreshSession({ session }) { return session }
 
-export async function signOut({ url, key, session }) {
-  try {
-    await request(cleanUrl(url), `${AUTH}/logout`, { method: 'POST', key, token: session?.access })
-  } catch {
-    /* offline / token sudah kedaluwarsa — abaikan */
-  }
-}
-
-export async function refreshSession({ url, key, session }) {
-  if (!session?.refresh) throw new SyncError('Sesi habis, silakan masuk lagi.', 'auth')
-  const data = await request(cleanUrl(url), `${AUTH}/token?grant_type=refresh_token`, {
-    method: 'POST',
-    key,
-    body: { refresh_token: session.refresh },
-  })
-  if (!data?.access_token) throw new SyncError('Sesi habis, silakan masuk lagi.', 'auth')
-  return toSession(data, session.email)
-}
-
-function toSession(data, email) {
-  const expires = Number(data.expires_in || 3600)
-  return {
-    access: data.access_token,
-    refresh: data.refresh_token || '',
-    exp: Date.now() + expires * 1000,
-    email: data.user?.email || email,
-    uid: data.user?.id || '',
-  }
-}
-
-export function sessionExpiring(session) {
-  return !session?.access || !session.exp || session.exp - 60000 < Date.now()
-}
-
-// Ambil dokumen trip; null kalau belum ada.
 export async function fetchTrip({ url, key, session, id }) {
-  const rows = await request(
-    cleanUrl(url),
-    `/rest/v1/trips?id=eq.${encodeURIComponent(id)}&select=id,data,version,updated_at,updated_by`,
-    { key, token: session.access }
-  )
-  if (!Array.isArray(rows) || rows.length === 0) return null
-  return rows[0]
-}
-
-// Simpan dengan pemeriksaan versi (optimistic lock).
-// version = versi yang sedang dipegang klien; server hanya menerima kalau masih sama.
-export async function saveTrip({ url, key, session, id, data, version, email }) {
-  const base = cleanUrl(url)
-  const payload = {
-    data,
-    version: version + 1,
-    updated_at: new Date().toISOString(),
-    updated_by: email || session.email || '',
-  }
-
-  if (version === 0) {
-    const created = await request(base, '/rest/v1/trips', {
-      method: 'POST',
-      key,
-      token: session.access,
-      body: { id, ...payload },
-      prefer: 'return=representation',
-    })
-    const row = Array.isArray(created) ? created[0] : created
-    if (!row) throw new SyncError('Server tidak mengembalikan data setelah menyimpan.', 'server')
-    return row
-  }
-
-  const updated = await request(
-    base,
-    `/rest/v1/trips?id=eq.${encodeURIComponent(id)}&version=eq.${version}`,
-    {
-      method: 'PATCH',
-      key,
-      token: session.access,
-      body: payload,
-      prefer: 'return=representation',
-    }
-  )
-  const row = Array.isArray(updated) ? updated[0] : updated
-  if (!row) {
-    throw new SyncError('Data sudah berubah di perangkat lain.', 'conflict')
-  }
-  return row
-}
-
-// Paksa timpa (dipakai setelah pengguna memilih versi lokal).
-export async function overwriteTrip({ url, key, session, id, data, version, email }) {
-  const base = cleanUrl(url)
-  const payload = {
-    data,
-    version: version + 1,
-    updated_at: new Date().toISOString(),
-    updated_by: email || session.email || '',
-  }
-  const updated = await request(base, `/rest/v1/trips?id=eq.${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    key,
-    token: session.access,
-    body: payload,
-    prefer: 'return=representation',
+  const result = await rpc({
+    url, key, name: 'get_trip_by_pin',
+    body: { p_trip_id: id, p_pin: session?.pin || '' },
   })
-  const row = Array.isArray(updated) ? updated[0] : updated
-  if (!row) throw new SyncError('Gagal menimpa data di server.', 'server')
-  return row
+  return result?.row || null
 }
 
-export function friendlyError(e) {
-  if (!e) return 'Terjadi kesalahan.'
-  if (e.code === 'network') return 'Tidak ada koneksi ke Supabase. Coba lagi.'
-  if (e.code === 'auth') return 'Email atau password salah, atau sesi sudah habis.'
-  if (e.code === 'conflict') return 'Data sudah diubah di perangkat lain.'
-  return e.message || 'Terjadi kesalahan.'
+export async function saveTrip({ url, key, session, id, data, version }) {
+  const result = await rpc({
+    url, key, name: 'save_trip_by_pin',
+    body: { p_trip_id: id, p_pin: session?.pin || '', p_data: data, p_expected_version: version },
+  })
+  if (!result?.row) throw new SyncError('Database tidak mengembalikan data setelah menyimpan.', 'server')
+  return result.row
+}
+
+export async function overwriteTrip({ url, key, session, id, data, version }) {
+  // Force overwrite is intentionally not exposed by the PIN RPC. Re-read and
+  // save with the current version to preserve optimistic concurrency safety.
+  const remote = await fetchTrip({ url, key, session, id })
+  return saveTrip({ url, key, session, id, data, version: remote?.version ?? version })
+}
+
+export function friendlyError(error) {
+  if (error?.code === 'network') return 'Tidak ada koneksi ke Supabase. Coba lagi.'
+  if (error?.code === 'auth') return 'PIN tidak benar atau akses belum dikonfigurasi.'
+  if (error?.code === 'conflict') return 'Data sudah diubah di perangkat lain.'
+  return error?.message || 'Terjadi kesalahan.'
 }

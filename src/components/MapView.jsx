@@ -6,6 +6,18 @@ import { trip, categories } from '../data/trip'
 import Icon from './Icon'
 import { shortDate, yuan } from '../lib/utils'
 
+// Nominatim/OSM coordinates are WGS-84; Amap basemaps use GCJ-02.
+function wgs84ToGcj02(lat, lng) {
+  const a = 6378245.0, ee = 0.00669342162296594323
+  const transformLat = (x, y) => -100 + 2*x + 3*y + 0.2*y*y + 0.1*x*y + 0.2*Math.sqrt(Math.abs(x)) + (20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3 + (20*Math.sin(y*Math.PI)+40*Math.sin(y/3*Math.PI))*2/3 + (160*Math.sin(y/12*Math.PI)+320*Math.sin(y*Math.PI/30))*2/3
+  const transformLng = (x, y) => 300 + x + 2*y + 0.1*x*x + 0.1*x*y + 0.1*Math.sqrt(Math.abs(x)) + (20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3 + (20*Math.sin(x*Math.PI)+40*Math.sin(x/3*Math.PI))*2/3 + (150*Math.sin(x/12*Math.PI)+300*Math.sin(x/30*Math.PI))*2/3
+  if (lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271) return [lat, lng]
+  let dLat = transformLat(lng-105, lat-35), dLng = transformLng(lng-105, lat-35)
+  const rad = lat/180*Math.PI, magic = Math.sin(rad), mm = 1-ee*magic*magic, sqrt = Math.sqrt(mm)
+  dLat = dLat*180/((a*(1-ee))/(mm*sqrt)*Math.PI); dLng = dLng*180/(a/sqrt*Math.cos(rad)*Math.PI)
+  return [lat+dLat, lng+dLng]
+}
+
 // Semua basemap di bawah ini gratis tanpa API key.
 const BASEMAPS = {
   amap: {
@@ -119,8 +131,9 @@ export default function MapView({ allDays }) {
     0
   )
 
-  const line = points.map((p) => p.pos)
-  const focus = activeId ? points.find((p) => p.id === activeId)?.pos : null
+  const displayPoints = points.map((p) => ({ ...p, pos: base === 'amap' ? wgs84ToGcj02(p.pos[0], p.pos[1]) : p.pos }))
+  const line = displayPoints.map((p) => p.pos)
+  const focus = activeId ? displayPoints.find((p) => p.id === activeId)?.pos : null
   const tiles = BASEMAPS[base] || BASEMAPS.amap
 
   return (
@@ -184,8 +197,8 @@ export default function MapView({ allDays }) {
               attribution={tiles.attribution}
               maxZoom={tiles.maxZoom}
             />
-            <Fit points={points.map((p) => p.pos)} focus={focus} />
-            <Focus activeId={activeId} points={points} markers={markers} />
+            <Fit points={displayPoints.map((p) => p.pos)} focus={focus} />
+            <Focus activeId={activeId} points={displayPoints} markers={markers} />
 
             {scope !== 'all' && line.length > 1 && (
               <Polyline
@@ -194,7 +207,7 @@ export default function MapView({ allDays }) {
               />
             )}
 
-            {points.map((p) => (
+            {displayPoints.map((p) => (
               <Marker
                 key={`${p.day.id}-${p.id}`}
                 position={p.pos}
@@ -229,9 +242,9 @@ export default function MapView({ allDays }) {
                         Google Maps
                       </a>
                       <a
-                        href={`https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${encodeURIComponent(
+                        href={`https://uri.amap.com/marker?position=${wgs84ToGcj02(p.lat, p.lng)[1]},${wgs84ToGcj02(p.lat, p.lng)[0]}&name=${encodeURIComponent(
                           p.title
-                        )}`}
+                        )}&coordinate=gaode&callnative=0`}
                         target="_blank"
                         rel="noreferrer"
                       >
@@ -278,7 +291,7 @@ export default function MapView({ allDays }) {
           <span className="badge-soft">{points.length} titik</span>
         </div>
         <ul className="stop-list">
-          {points.map((p) => (
+          {displayPoints.map((p) => (
             <li key={`${p.day.id}-${p.id}`}>
               <button
                 type="button"

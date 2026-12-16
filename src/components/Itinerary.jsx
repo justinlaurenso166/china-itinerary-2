@@ -7,8 +7,29 @@ import { formatDateId, shortDate, yuan } from '../lib/utils'
 const mapLink = (place) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`
 const amapLink = (place) => `https://uri.amap.com/search?keyword=${encodeURIComponent(place)}`
+const wgs84ToGcj02 = (lat, lng) => {
+  const a = 6378245.0, ee = 0.00669342162296594323
+  const transformLat = (x, y) => -100 + 2*x + 3*y + 0.2*y*y + 0.1*x*y + 0.2*Math.sqrt(Math.abs(x)) + (20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3 + (20*Math.sin(y*Math.PI)+40*Math.sin(y/3*Math.PI))*2/3 + (160*Math.sin(y/12*Math.PI)+320*Math.sin(y*Math.PI/30))*2/3
+  const transformLng = (x, y) => 300 + x + 2*y + 0.1*x*x + 0.1*x*y + 0.1*Math.sqrt(Math.abs(x)) + (20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3 + (20*Math.sin(x*Math.PI)+40*Math.sin(x/3*Math.PI))*2/3 + (150*Math.sin(x/12*Math.PI)+300*Math.sin(x/30*Math.PI))*2/3
+  if (lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271) return [lat, lng]
+  let dLat = transformLat(lng-105, lat-35), dLng = transformLng(lng-105, lat-35)
+  const rad = lat/180*Math.PI, magic = Math.sin(rad); const mm = 1-ee*magic*magic; const sqrt = Math.sqrt(mm)
+  dLat = dLat*180/((a*(1-ee))/(mm*sqrt)*Math.PI); dLng = dLng*180/(a/sqrt*Math.cos(rad)*Math.PI)
+  return [lat+dLat, lng+dLng]
+}
+const amapNav = (from, to, mode = 'car') => {
+  if (!from || !to || typeof from.lat !== 'number' || typeof to.lat !== 'number') return ''
+  const [flat, flng] = wgs84ToGcj02(from.lat, from.lng); const [tlat, tlng] = wgs84ToGcj02(to.lat, to.lng)
+  return `https://uri.amap.com/navigation?from=${flng},${flat},${encodeURIComponent(from.title)}&to=${tlng},${tlat},${encodeURIComponent(to.title)}&mode=${mode}&policy=1&coordinate=gaode&callnative=0`
+}
+const directKm = (a, b) => {
+  if (!a || !b || typeof a.lat !== 'number' || typeof b.lat !== 'number') return null
+  const r = Math.PI/180, dLat=(b.lat-a.lat)*r, dLng=(b.lng-a.lng)*r
+  const h=Math.sin(dLat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLng/2)**2
+  return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))
+}
 
-function Item({ item, done, onToggle, onEdit, onDelete }) {
+function Item({ item, previous, done, onToggle, onEdit, onDelete }) {
   const cat = categories[item.cat] || categories.free
   const [open, setOpen] = useState(false)
 
@@ -82,8 +103,10 @@ function Item({ item, done, onToggle, onEdit, onDelete }) {
           </div>
         </div>
 
+        {item.photo && <a href={item.photo} target="_blank" rel="noreferrer" className="item-photo-link"><img src={item.photo} alt={`Foto ${item.title}`} className="item-photo" loading="lazy" /></a>}
         {item.note && <p className={`item-note ${open ? 'open' : ''}`}>{item.note}</p>}
 
+        {previous && amapNav(previous, item) && <div className="item-route-hint"><span>{directKm(previous, item)?.toFixed(1)} km garis lurus dari titik sebelumnya</span><a className="link" href={amapNav(previous, item, 'car')} target="_blank" rel="noreferrer"><Icon name="car" size={13} /> Mobil / DiDi</a><a className="link" href={amapNav(previous, item, 'bus')} target="_blank" rel="noreferrer"><Icon name="train" size={13} /> Transportasi umum</a><a className="link" href={amapNav(previous, item, 'walk')} target="_blank" rel="noreferrer"><Icon name="footprints" size={13} /> Jalan kaki</a><small>Jarak garis lurus bukan jarak jalan. Buka Amap untuk estimasi jarak, waktu, dan rute aktual sesuai kondisi saat itu.</small></div>}
         <div className="item-foot">
           {item.map ? (
             <>
@@ -108,11 +131,11 @@ function Item({ item, done, onToggle, onEdit, onDelete }) {
   )
 }
 
-function DayEditor({ open, day, onClose, onSave }) {
-  const [form, setForm] = useState({ headline: '', weather: '', city: 'shenzhen' })
+function DayEditor({ open, day, onClose, onSave, onDeleteDay }) {
+  const [form, setForm] = useState({ headline: '', weather: '', city: 'shenzhen', date: '' })
 
   useEffect(() => {
-    if (open && day) setForm({ headline: day.headline, weather: day.weather || '', city: day.city })
+    if (open && day) setForm({ headline: day.headline, weather: day.weather || '', city: day.city, date: day.date })
   }, [open, day])
 
   if (!open || !day) return null
@@ -136,6 +159,10 @@ function DayEditor({ open, day, onClose, onSave }) {
             onSave(day.id, form)
           }}
         >
+          <label className="field">
+            <span>Tanggal</span>
+            <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
+          </label>
           <label className="field">
             <span>Judul hari</span>
             <input
@@ -187,6 +214,10 @@ function DayBlock({
   onDeleteItem,
   onAddItem,
   onEditDay,
+  onDeleteDay,
+  onSwapDay,
+  canMoveUp,
+  canMoveDown,
 }) {
   const city = trip.cities.find((c) => c.id === day.city)
   const cityTo = trip.cities.find((c) => c.id === day.cityTo)
@@ -234,6 +265,10 @@ function DayBlock({
             </span>
           </div>
         </div>
+        <div className="day-head-actions">
+        <button type="button" className="btn-icon sm day-move" onClick={() => onSwapDay(day.id, -1)} disabled={!canMoveUp} title="Tukar dengan hari sebelumnya" aria-label="Tukar dengan hari sebelumnya"><Icon name="chevron-up" size={15} /></button>
+        <button type="button" className="btn-icon sm day-move" onClick={() => onSwapDay(day.id, 1)} disabled={!canMoveDown} title="Tukar dengan hari berikutnya" aria-label="Tukar dengan hari berikutnya"><Icon name="chevron-down" size={15} /></button>
+        {day.custom && <button type="button" className="btn-icon sm danger" onClick={() => onDeleteDay(day.id)} title="Hapus hari tambahan"><Icon name="trash" size={14} /></button>}
         <button
           type="button"
           className="btn-icon sm day-edit"
@@ -242,13 +277,15 @@ function DayBlock({
         >
           <Icon name="pencil" size={14} />
         </button>
+        </div>
       </header>
 
       <div className="timeline">
-        {day.items.map((item) => (
+        {day.items.map((item, index) => (
           <Item
             key={item.id}
             item={item}
+            previous={day.items.slice(0, index).reverse().find((x) => typeof x.lat === 'number' && typeof x.lng === 'number')}
             done={!!done[item.id]}
             onToggle={onToggle}
             onEdit={onEditItem}
@@ -294,6 +331,9 @@ export default function Itinerary({
   onSaveDay,
   filters,
   setFilters,
+  onAddDay,
+  onDeleteDay,
+  onSwapDay,
 }) {
   const { q, cat, city } = filters
   const [editor, setEditor] = useState({ open: false, mode: 'add', dayId: null, item: null })
@@ -387,7 +427,7 @@ export default function Itinerary({
           onClick={() => setSelectedDay('all')}
         >
           <span className="dc-top">Semua</span>
-          <span className="dc-sub">9 hari</span>
+          <span className="dc-sub">{allDays.length} hari</span>
         </button>
         {allDays.map((d) => {
           const c = trip.cities.find((x) => x.id === d.city)
@@ -412,6 +452,7 @@ export default function Itinerary({
             </button>
           )
         })}
+        <button type="button" className="daychip add-day-chip" onClick={onAddDay}><span className="dc-top"><Icon name="plus" size={13} /> Tambah hari</span><span className="dc-sub">Jadwal baru</span></button>
       </div>
 
       {showcase.map((d) => (
@@ -426,6 +467,10 @@ export default function Itinerary({
           onDeleteItem={onDeleteItem}
           onAddItem={openAdd}
           onEditDay={(day) => setDayEditor({ open: true, dayId: day.id })}
+          onDeleteDay={onDeleteDay}
+          onSwapDay={onSwapDay}
+          canMoveUp={allDays.findIndex((x) => x.id === d.id) > 0}
+          canMoveDown={allDays.findIndex((x) => x.id === d.id) < allDays.length - 1}
         />
       ))}
 
@@ -455,6 +500,7 @@ export default function Itinerary({
           onSaveDay(dayId, patch)
           setDayEditor({ open: false, dayId: null })
         }}
+        onDeleteDay={onDeleteDay}
       />
     </div>
   )

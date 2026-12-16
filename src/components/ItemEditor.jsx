@@ -12,6 +12,7 @@ const empty = {
   cost: '',
   note: '',
   map: '',
+  photo: '',
   lat: '',
   lng: '',
 }
@@ -37,6 +38,7 @@ export default function ItemEditor({ open, mode, day, item, onClose, onSave, onD
             transport: str(item.transport),
             note: str(item.note),
             map: str(item.map),
+            photo: str(item.photo),
             cost: item.cost ?? '',
             lat: item.lat ?? '',
             lng: item.lng ?? '',
@@ -94,6 +96,7 @@ export default function ItemEditor({ open, mode, day, item, onClose, onSave, onD
       cost: s(form.cost) === '' ? undefined : Number(form.cost),
       note: s(form.note),
       map: s(form.map),
+      photo: s(form.photo),
       lat: hasCoords ? lat : undefined,
       lng: hasCoords ? lng : undefined,
       ...(coordsChanged ? { approx: false } : {}),
@@ -186,6 +189,19 @@ export default function ItemEditor({ open, mode, day, item, onClose, onSave, onD
               onChange={(e) => set('note', e.target.value)}
             />
           </label>
+
+          <label className="field">
+            <span>URL foto tempat (opsional)</span>
+            <input
+              type="url"
+              placeholder="https://.../foto-tempat.jpg"
+              value={form.photo}
+              onChange={(e) => set('photo', e.target.value)}
+            />
+          </label>
+          {form.photo && /^https?:\/\//i.test(form.photo) && (
+            <img src={form.photo} alt="Pratinjau tempat" className="item-photo-preview" />
+          )}
 
           <label className="field">
             <span>Nama tempat untuk peta</span>

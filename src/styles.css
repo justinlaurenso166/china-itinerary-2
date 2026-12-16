@@ -2660,3 +2660,16 @@ select {
     gap: 8px;
   }
 }
+
+/* Additional itinerary media and flexible-day controls */
+.item-photo-link { display:block; margin:10px 0 4px; max-width:320px; }
+.item-photo { display:block; width:100%; max-height:210px; object-fit:cover; border-radius:12px; border:1px solid var(--line, #e5e7eb); }
+.item-photo-preview { display:block; width:100%; max-height:190px; object-fit:cover; border-radius:10px; margin-top:8px; }
+.item-route-hint { display:flex; flex-wrap:wrap; align-items:center; gap:7px 12px; margin:10px 0 4px; padding:9px 10px; border-radius:10px; background:var(--surface-2, rgba(120,130,150,.08)); font-size:12px; }
+.item-route-hint small { flex-basis:100%; color:var(--muted, #777); }
+.day-head-actions { display:flex; align-items:center; gap:6px; }
+.add-day-chip { border:1px dashed var(--accent, #5579b9) !important; }
+.pin-input-wrap { display:flex; gap:8px; }
+
+.day-move:disabled { opacity:.28; cursor:not-allowed; }
+.day-move:not(:disabled):hover { color:var(--accent, #5579b9); background:var(--surface-2, rgba(120,130,150,.08)); }
