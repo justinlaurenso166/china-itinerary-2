@@ -51,9 +51,9 @@ export default function Info({ details, setDetails, onExport, onPrint, onReset }
             />
           </label>
           <label className="field">
-            <span>Tiba di SZX (jam)</span>
+            <span>Penerbangan tiba (KL → SZX)</span>
             <input
-              placeholder="10.00"
+              placeholder="MH 522 · berangkat 25 Mar 20.10 · tiba 26 Mar 00.15 (+1)"
               value={details.arrival || ''}
               onChange={(e) => set('arrival', e.target.value)}
             />

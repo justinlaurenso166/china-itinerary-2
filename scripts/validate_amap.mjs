@@ -31,7 +31,7 @@ function distance(a,b) {
 }
 
 const report=[]
-const approximate = new Set(['d1-5','d1-9','d2-3','d3-4','d5-1','d5-8','d8-7'])
+const approximate = new Set(['d1-4','d1-9','d2-4','d2-7','d3-4','d5-1','d5-8','d8-7'])
 for (const place of places) {
   const stored=coords[place.id]
   if (!stored) { report.push({id:place.id,title:place.title,status:'NO_COORDINATE'}); continue }

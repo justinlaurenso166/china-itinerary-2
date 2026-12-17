@@ -1,10 +1,26 @@
 # Jalan China — Itinerary Planner
 
 Website itinerary pribadi untuk perjalanan **26 Maret – 3 April 2027**:
-Shenzhen → Guangzhou → Foshan → Zhuhai → Zhongshan (9 hari, 58 aktivitas).
+Shenzhen → Guangzhou → Foshan → Zhuhai → Zhongshan (9 hari, 62 aktivitas).
 
 Dibuat dengan **React 18 + Vite**. Semua data perjalanan ada di satu file
 (`src/data/trip.js`) sehingga mudah diubah tanpa menyentuh logika.
+
+## Penyesuaian 26–27 Maret (versi ini)
+
+- **26 Mar (Jumat) — hari tiba dari Kuala Lumpur.** Penerbangan **MH 522**
+  (KL → SZX, berangkat 25 Mar 20.10, tiba 26 Mar 00.15 +1) didahului istirahat
+  di bandara, lalu **MRT Line 11 → Line 9** (±1 j 8 mnt) ke **Silver Spring
+  Hotel 银泉酒店** (Room 101, Building 11, Bagualing Industrial Zone, No. 4 Bagua
+  1st Road, Futian, 518029; check-in resmi 12.00). Setelah tidur ±2 jam dan
+  siap-siap/makeup ±2 jam, jalan sore: Dongmen → Upper Hills → Shuiwei →
+  COCO Park (makan malam 很久以前) → packing.
+- **27 Mar (Sabtu) — sehari penuh Shenzhen, menyisir timur → barat.**
+  09.30 INTOWN (Futian) → 11.15 The MixC Luohu → 13.30 MixC World Nanshan →
+  16.00 9037 Shennan Blvd (foto) → 18.00 Happy Harbour Bao’an →
+  19.30 Sea World Shekou → 20.30 makan malam Fanlou 樊楼.
+- Semua hari lain (28 Mar – 3 Apr) tidak diubah.
+- Segmen rute #1 di tab **Rute** sudah diganti sesuai jalur MRT 11 → 9 ke hotel.
 
 ## Fitur
 

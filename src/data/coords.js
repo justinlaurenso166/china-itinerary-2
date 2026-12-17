@@ -1,4 +1,4 @@
-// Koordinat titik itinerary (OpenStreetMap / Nominatim, di-cache saat build).
+// Koordinat titik itinerary, disinkronkan dari data website.
 // Dipakai tab Peta. Titik bertanda approx = perkiraan, bisa dikoreksi lewat tombol edit.
 export const coords = {
   'd1-1': [22.6404, 113.8031],
@@ -53,9 +53,36 @@ export const coords = {
   'd9-5': [22.2704, 113.5822],
   'd9-6': [22.265, 113.583],
   'd9-7': [22.2601, 113.587],
+  'd10-1': [22.6393, 113.8107],
+  'd10-2': [2.7456, 101.7099],
+  'd7m-3': [22.2148, 113.5456],
+  'd7m-4': [22.2148, 113.5456],
+  'd7m-5': [22.1974, 113.542],
+  'd7m-6': [22.1974, 113.542],
+  'd7m-7': [22.1948, 113.5422],
+  'd7m-8': [22.1948, 113.5422],
+  'd7m-9': [22.1954, 113.5415],
+  'd9n-3': [22.2246, 113.5084],
+  'd9n-4': [22.2859, 113.5843],
+  'd9n-5': [22.2704, 113.5822],
+  'd9n-6': [22.265, 113.583],
+  'd9n-7': [22.2601, 113.587],
+  'd9n-8': [22.278, 113.5862],
+  'd9n-9': [22.2162, 113.5456],
+  'd7m-10': [22.1987, 113.5438],
+  'd7m-11': [22.1947, 113.542],
+  'd7m-12': [22.1613, 113.5585],
+  'd7m-13': [22.1475, 113.5812],
+  'd7m-14': [22.1512, 113.573],
+  'd7m-15': [22.1506, 113.5769],
+  'd7m-16': [22.1495, 113.579],
+  'd7m-17': [22.1492, 113.5778],
+  'd9n-10': [22.6107, 114.0295],
+  'd9n-11': [22.6393, 113.8107],
+  'd9n-12': [22.6393, 113.8107],
 }
 
-// Titik yang posisinya perkiraan (bukan hasil geocode tepat)
+// Titik yang posisinya perkiraan
 export const approxIds = ['d1-5', 'd1-9', 'd2-3', 'd3-4', 'd5-1', 'd5-8', 'd8-7']
 
 export const cityCenter = {
@@ -63,5 +90,6 @@ export const cityCenter = {
   guangzhou: [23.1291, 113.2644],
   foshan: [23.0215, 113.1214],
   zhuhai: [22.2707, 113.5767],
+  macau: [22.1987, 113.5439],
   zhongshan: [22.5176, 113.3928],
 }

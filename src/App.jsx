@@ -32,6 +32,14 @@ const TABS = [
   { id: "info", label: "Info", icon: "info" },
 ];
 
+const DEFAULT_DETAILS = {
+  travelers: 2,
+  hotelShenzhen:
+    "Silver Spring Hotel 银泉酒店 — Room 101, Building 11, Bagualing Industrial Zone, No. 4 Bagua 1st Road, Futian District, Shenzhen, Guangdong 518029 (check-in resmi 12.00)",
+  arrival:
+    "MH 522 Kuala Lumpur → Shenzhen: berangkat 25 Mar 20.10, tiba 26 Mar 00.15 (+1)",
+};
+
 function todayIso() {
   const d = new Date();
   const pad = (n) => String(n).padStart(2, "0");
@@ -75,7 +83,7 @@ export default function App() {
   const [plan, setPlan] = useStored("plan", budgetPlan);
   const [rate, setRate] = useStored("rate", 2300);
   const [actual, setActual] = useStored("actual", {});
-  const [details, setDetails] = useStored("details", { travelers: 2 });
+  const [details, setDetails] = useStored("details", DEFAULT_DETAILS);
   const [filters, setFilters] = useState({ q: "", cat: "all", city: "all" });
   const [toast, setToast] = useState("");
 
@@ -548,7 +556,7 @@ export default function App() {
       JSON.stringify(plan) === JSON.stringify(budgetPlan) &&
       rate === 2300 &&
       Object.keys(actual).length === 0 &&
-      JSON.stringify(details) === JSON.stringify({ travelers: 2 })
+      JSON.stringify(details) === JSON.stringify(DEFAULT_DETAILS)
     );
   }
 
