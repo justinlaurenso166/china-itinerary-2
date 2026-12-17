@@ -103,7 +103,15 @@ function Item({ item, previous, done, onToggle, onEdit, onDelete }) {
           </div>
         </div>
 
-        {item.photo && <a href={item.photo} target="_blank" rel="noreferrer" className="item-photo-link"><img src={item.photo} alt={`Foto ${item.title}`} className="item-photo" loading="lazy" /></a>}
+        {((item.photos || []).length > 0 || item.photo) && (
+          <div className="pose-photo-gallery" aria-label={`Galeri referensi pose ${item.title}`}>
+            {[...(item.photos || []), ...(item.photo && !(item.photos || []).includes(item.photo) ? [item.photo] : [])].map((src, index) => (
+              <a href={src} target="_blank" rel="noreferrer" className="pose-photo-link" key={`${item.id}-photo-${index}`}>
+                <img src={src} alt={`Referensi pose ${index + 1} di ${item.title}`} loading="lazy" />
+              </a>
+            ))}
+          </div>
+        )}
         {item.note && <p className={`item-note ${open ? 'open' : ''}`}>{item.note}</p>}
 
         {previous && amapNav(previous, item) && <div className="item-route-hint"><span>{directKm(previous, item)?.toFixed(1)} km garis lurus dari titik sebelumnya</span><a className="link" href={amapNav(previous, item, 'car')} target="_blank" rel="noreferrer"><Icon name="car" size={13} /> Mobil / DiDi</a><a className="link" href={amapNav(previous, item, 'bus')} target="_blank" rel="noreferrer"><Icon name="train" size={13} /> Transportasi umum</a><a className="link" href={amapNav(previous, item, 'walk')} target="_blank" rel="noreferrer"><Icon name="footprints" size={13} /> Jalan kaki</a><small>Jarak garis lurus bukan jarak jalan. Buka Amap untuk estimasi jarak, waktu, dan rute aktual sesuai kondisi saat itu.</small></div>}
@@ -119,11 +127,6 @@ function Item({ item, previous, done, onToggle, onEdit, onDelete }) {
             </>
           ) : (
             <span className="muted tiny">Tanpa lokasi</span>
-          )}
-          {item.note && item.note.length > 110 && (
-            <button type="button" className="link toggle" onClick={() => setOpen((v) => !v)}>
-              {open ? 'Ringkas' : 'Baca tips'}
-            </button>
           )}
         </div>
       </div>

@@ -889,14 +889,9 @@ select {
   font-size: 12.5px;
   color: var(--muted);
   line-height: 1.55;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.item-note.open {
-  -webkit-line-clamp: unset;
   display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .item-foot {
   display: flex;
@@ -2673,3 +2668,43 @@ select {
 
 .day-move:disabled { opacity:.28; cursor:not-allowed; }
 .day-move:not(:disabled):hover { color:var(--accent, #5579b9); background:var(--surface-2, rgba(120,130,150,.08)); }
+
+/* Galeri foto referensi pose per aktivitas */
+.pose-photo-grid,
+.pose-photo-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 8px;
+  margin-top: 9px;
+}
+.pose-photo-thumb {
+  position: relative;
+  min-width: 0;
+}
+.pose-photo-thumb img,
+.pose-photo-link img {
+  display: block;
+  width: 100%;
+  height: 116px;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+}
+.pose-photo-thumb .btn-icon {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: var(--surface, #fff);
+  box-shadow: 0 1px 5px rgba(0,0,0,.16);
+}
+.pose-photo-link {
+  display: block;
+  min-width: 0;
+}
+.pose-photo-gallery {
+  grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+  margin: 10px 0 4px;
+}
+.pose-photo-gallery .pose-photo-link img {
+  height: 150px;
+}

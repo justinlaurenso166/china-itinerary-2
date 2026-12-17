@@ -13,6 +13,7 @@ const empty = {
   note: '',
   map: '',
   photo: '',
+  photos: [],
   lat: '',
   lng: '',
 }
@@ -39,6 +40,7 @@ export default function ItemEditor({ open, mode, day, item, onClose, onSave, onD
             note: str(item.note),
             map: str(item.map),
             photo: str(item.photo),
+            photos: Array.isArray(item.photos) ? item.photos : [],
             cost: item.cost ?? '',
             lat: item.lat ?? '',
             lng: item.lng ?? '',
@@ -97,6 +99,7 @@ export default function ItemEditor({ open, mode, day, item, onClose, onSave, onD
       note: s(form.note),
       map: s(form.map),
       photo: s(form.photo),
+      photos: Array.isArray(form.photos) ? form.photos : [],
       lat: hasCoords ? lat : undefined,
       lng: hasCoords ? lng : undefined,
       ...(coordsChanged ? { approx: false } : {}),
@@ -190,8 +193,63 @@ export default function ItemEditor({ open, mode, day, item, onClose, onSave, onD
             />
           </label>
 
+          <div className="field">
+            <span>Foto referensi pose (bisa pilih beberapa foto)</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={async (e) => {
+                const files = Array.from(e.target.files || [])
+                if (!files.length) return
+                try {
+                  const compressed = await Promise.all(files.map((file) => new Promise((resolve, reject) => {
+                    const reader = new FileReader()
+                    reader.onerror = () => reject(new Error('Gagal membaca salah satu foto.'))
+                    reader.onload = () => {
+                      const img = new Image()
+                      img.onerror = () => reject(new Error('Format foto tidak dapat dibaca.'))
+                      img.onload = () => {
+                        const max = 1600
+                        const scale = Math.min(1, max / Math.max(img.width, img.height))
+                        const canvas = document.createElement('canvas')
+                        canvas.width = Math.round(img.width * scale)
+                        canvas.height = Math.round(img.height * scale)
+                        const ctx = canvas.getContext('2d')
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+                        resolve(canvas.toDataURL('image/jpeg', 0.78))
+                      }
+                      img.src = reader.result
+                    }
+                    reader.readAsDataURL(file)
+                  })))
+                  setForm((f) => ({ ...f, photos: [...(f.photos || []), ...compressed] }))
+                  setError('')
+                } catch (err) {
+                  setError(err.message || 'Gagal memproses foto.')
+                }
+                e.target.value = ''
+              }}
+            />
+            <p className="hint">Foto otomatis diperkecil agar lebih ringan saat disimpan dan disinkronkan. Pilih beberapa foto sekaligus atau tambahkan lagi nanti.</p>
+            {(form.photos || []).length > 0 && (
+              <div className="pose-photo-grid">
+                {form.photos.map((src, index) => (
+                  <div className="pose-photo-thumb" key={`${index}-${src.slice(0, 24)}`}>
+                    <a href={src} target="_blank" rel="noreferrer">
+                      <img src={src} alt={`Referensi pose ${index + 1}`} />
+                    </a>
+                    <button type="button" className="btn-icon sm danger" aria-label="Hapus foto" onClick={() => set('photos', form.photos.filter((_, i) => i !== index))}>
+                      <Icon name="trash" size={13} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           <label className="field">
-            <span>URL foto tempat (opsional)</span>
+            <span>URL foto tempat (opsional, jika memakai tautan)</span>
             <input
               type="url"
               placeholder="https://.../foto-tempat.jpg"
@@ -199,9 +257,6 @@ export default function ItemEditor({ open, mode, day, item, onClose, onSave, onD
               onChange={(e) => set('photo', e.target.value)}
             />
           </label>
-          {form.photo && /^https?:\/\//i.test(form.photo) && (
-            <img src={form.photo} alt="Pratinjau tempat" className="item-photo-preview" />
-          )}
 
           <label className="field">
             <span>Nama tempat untuk peta</span>

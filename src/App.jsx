@@ -148,6 +148,7 @@ export default function App() {
       note: i.note || "",
       map: i.map || "",
       photo: i.photo || "",
+      photos: Array.isArray(i.photos) ? i.photos : [],
     });
 
     const mergedDays = [...days, ...customDays].map((d) => ({
