@@ -753,26 +753,13 @@ export default function App() {
         </nav>
 
         <div className="side-cities">
-          <span className="side-label">Urutan kota</span>
+          <span className="side-label">Kota yang disinggahi</span>
           <ul>
-            <li>
-              <i style={{ background: "#2f6fe0" }} /> Shenzhen{" "}
-              <em>26–28 Mar</em>
-            </li>
-            <li>
-              <i style={{ background: "#d1495b" }} /> Guangzhou{" "}
-              <em>28–30 Mar</em>
-            </li>
-            <li>
-              <i style={{ background: "#c47b13" }} /> Foshan <em>30 Mar</em>
-            </li>
-            <li>
-              <i style={{ background: "#0f766e" }} /> Zhuhai{" "}
-              <em>31 Mar–3 Apr</em>
-            </li>
-            <li>
-              <i style={{ background: "#7551c9" }} /> Zhongshan <em>2 Apr</em>
-            </li>
+            {trip.cities.map((c) => (
+              <li key={c.id}>
+                <i style={{ background: c.color }} /> {c.name} <em>{c.zh}</em>
+              </li>
+            ))}
           </ul>
         </div>
 
