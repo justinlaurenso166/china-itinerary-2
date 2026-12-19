@@ -154,3 +154,20 @@ Simpan, lalu `npm run dev` (hot reload) atau build ulang.
   `AMAP_WEB_KEY=... node scripts/validate_amap.mjs`; skrip membuat laporan dan tidak mengubah koordinat otomatis.
 - Tile peta butuh internet. Kalau lambat di China, buka Amap lewat tombol di tiap
   aktivitas.
+
+## PWA offline support
+
+This version adds a web app manifest, install icons, and a service worker.
+After deploying to Netlify, open the site once while online so the app shell
+can be cached. On supported Android browsers, use the browser menu and choose
+"Install app" / "Add to Home screen". The app shell can then reopen offline.
+Itinerary edits are already stored locally by the app; Supabase sync, live map
+tiles, and uncached external photos still require internet.
+
+For a standalone APK with automatic website updates, package this PWA as a
+Trusted Web Activity (TWA) after the final Netlify domain is known. TWA setup
+requires Android Digital Asset Links (assetlinks.json) on that domain and a
+signing certificate. A TWA is the recommended route for this combination of
+one-time APK installation, online website updates, and service-worker offline
+fallback. It is different from a bundled Capacitor APK, which normally needs
+a new APK for bundled web-code changes.
